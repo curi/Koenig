@@ -9,8 +9,7 @@ declare module '@tryghost/kg-default-nodes' {
         target?: 'html' | 'email' | 'plaintext';
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    type X = any;
+    type X = unknown;
 
     export class KoenigDecoratorNode extends DecoratorNode<X> {
         // TODO: exportDOM override isn't directly compatible with base class, should fix when converting kg-default-nodes
