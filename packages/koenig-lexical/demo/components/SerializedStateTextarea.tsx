@@ -4,7 +4,7 @@ import React from 'react';
 import {OnChangePlugin} from '@lexical/react/LexicalOnChangePlugin';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 
-const SerializedStateTextarea = ({isOpen}) => {
+const SerializedStateTextarea = ({isOpen}: {isOpen: boolean}) => {
     const [editor] = useLexicalComposerContext();
 
     const renderEditorState = () => JSON.stringify(editor.getEditorState().toJSON(), null, 2);
