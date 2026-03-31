@@ -7,10 +7,24 @@
  * Uses `document.currentScript` to scope to the containing card, so multiple
  * instances on the same page each target their own iframe.
  *
- * @param {Document} document
- * @returns {HTMLScriptElement} A script element
+ * Note: the inner function is serialized to a string and embedded in a <script>
+ * tag, so TypeScript checking of the inner function body is not meaningful.
+ * The BrowserDocument interface is intentionally loose to accommodate this.
  */
-export function buildSrcBackgroundScript(document) {
+
+interface BrowserElement {
+    parentElement: BrowserElement | null;
+    querySelector(selector: string): BrowserElement | null;
+    getAttribute(name: string): string | null;
+    src: string;
+}
+
+interface BrowserDocument {
+    currentScript: { parentElement: BrowserElement } | null;
+    createElement(tag: string): BrowserElement & { innerHTML: string; width: number; height: number; getContext(id: string): { fillStyle: string; fillRect(x: number, y: number, w: number, h: number): void; getImageData(x: number, y: number, w: number, h: number): { data: number[] } } };
+}
+
+export function buildSrcBackgroundScript(document: BrowserDocument) {
     function setSrcBackgroundFromParent() {
         const script = document.currentScript;
         if (!script) {
@@ -24,7 +38,7 @@ export function buildSrcBackgroundScript(document) {
 
         const baseSrc = el.getAttribute('data-src');
 
-        function colorToRgb(color) {
+        function colorToRgb(color: string) {
             const canvas = document.createElement('canvas');
             canvas.width = 1;
             canvas.height = 1;
@@ -36,9 +50,9 @@ export function buildSrcBackgroundScript(document) {
         }
 
         let node = el.parentElement;
-        let bg;
+        let bg: string | undefined;
         while (node) {
-            bg = window.getComputedStyle(node).backgroundColor;
+            bg = (window as {getComputedStyle(el: unknown): {backgroundColor: string}}).getComputedStyle(node).backgroundColor;
             if (bg && bg !== 'transparent') {
                 const {a} = colorToRgb(bg);
                 if (a > 0) {
@@ -49,18 +63,18 @@ export function buildSrcBackgroundScript(document) {
         }
 
         if (!node || !bg || bg === 'transparent') {
-            el.src = baseSrc;
+            el.src = baseSrc!;
             return;
         }
 
         const {r, g, b, a} = colorToRgb(bg);
         if (a === 0) {
-            el.src = baseSrc;
+            el.src = baseSrc!;
             return;
         }
 
         const hex = [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('');
-        const u = new URL(baseSrc);
+        const u = new URL(baseSrc!);
         u.searchParams.set('background', hex);
         el.src = u.toString();
     }

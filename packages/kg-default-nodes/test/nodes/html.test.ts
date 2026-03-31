@@ -1,21 +1,22 @@
-const {createDocument, dom, html} = require('../test-utils');
-const {createHeadlessEditor} = require('@lexical/headless');
-const {$getRoot} = require('lexical');
-const {HtmlNode, $createHtmlNode, $isHtmlNode, utils} = require('../../');
-const {$generateNodesFromDOM} = require('@lexical/html');
+import 'should';
+import {createDocument, dom, html} from '../test-utils/index.js';
+import {createHeadlessEditor} from '@lexical/headless';
+import {$getRoot, type LexicalEditor} from 'lexical';
+import {HtmlNode, $createHtmlNode, $isHtmlNode, utils} from '../../src/index.js';
+import {$generateNodesFromDOM} from '@lexical/html';
 
 const editorNodes = [HtmlNode];
 const {ALL_MEMBERS_SEGMENT, NO_MEMBERS_SEGMENT} = utils.visibility;
 
 describe('HtmlNode', function () {
-    let editor;
-    let dataset;
-    let exportOptions;
+    let editor: LexicalEditor;
+    let dataset: Record<string, unknown>;
+    let exportOptions: Record<string, unknown>;
 
     // NOTE: all tests should use this function, without it you need manual
     // try/catch and done handling to avoid assertion failures not triggering
     // failed tests
-    const editorTest = testFn => function (done) {
+    const editorTest = (testFn: () => void) => function (done: (err?: unknown) => void) {
         editor.update(() => {
             try {
                 testFn();
@@ -27,7 +28,7 @@ describe('HtmlNode', function () {
     };
 
     beforeEach(function () {
-        editor = createHeadlessEditor({nodes: editorNodes, onError: (e) => {
+        editor = createHeadlessEditor({nodes: editorNodes, onError: (e: Error) => {
             throw e;
         }});
 
@@ -126,7 +127,7 @@ describe('HtmlNode', function () {
         it('returns a copy of the current node', editorTest(function () {
             const htmlNode = $createHtmlNode(dataset);
             const htmlNodeDataset = htmlNode.getDataset();
-            const clone = HtmlNode.clone(htmlNode);
+            const clone = HtmlNode.clone(htmlNode) as HtmlNode;
             const cloneDataset = clone.getDataset();
 
             cloneDataset.should.deepEqual({...htmlNodeDataset});
@@ -151,7 +152,9 @@ describe('HtmlNode', function () {
     describe('exportDOM', function () {
         it('creates a html card', editorTest(function () {
             const htmlNode = $createHtmlNode(dataset);
-            const {element, type} = htmlNode.exportDOM(exportOptions);
+            const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+            const type = result.type as string;
+            const element = result.element as HTMLTextAreaElement;
             type.should.equal('value');
             element.value.should.prettifyTo(html`
                 <!--kg-card-begin: html-->
@@ -165,8 +168,10 @@ describe('HtmlNode', function () {
         }));
 
         it('renders an empty span with missing html', editorTest(function () {
-            const htmlNode = $createHtmlNode();
-            const {element, type} = htmlNode.exportDOM(exportOptions);
+            const htmlNode = $createHtmlNode({});
+            const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+            const type = result.type as string;
+            const element = result.element as HTMLElement;
             type.should.equal('inner');
 
             element.outerHTML.should.equal('<span></span>');
@@ -174,7 +179,9 @@ describe('HtmlNode', function () {
 
         it('renders unclosed tags', editorTest(function () {
             const htmlNode = $createHtmlNode({html: '<div style="color:red">'});
-            const {element, type} = htmlNode.exportDOM(exportOptions);
+            const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+            const type = result.type as string;
+            const element = result.element as HTMLTextAreaElement;
             type.should.equal('value');
 
             // do not prettify, it will add a closing tag to the compared string causing a false pass
@@ -183,7 +190,9 @@ describe('HtmlNode', function () {
 
         it('renders html entities', editorTest(function () {
             const htmlNode = $createHtmlNode({html: '<p>&lt;pre&gt;Test&lt;/pre&gt;</p>'});
-            const {element, type} = htmlNode.exportDOM(exportOptions);
+            const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+            const type = result.type as string;
+            const element = result.element as HTMLTextAreaElement;
             type.should.equal('value');
 
             element.value.should.equal('\n<!--kg-card-begin: html-->\n<p>&lt;pre&gt;Test&lt;/pre&gt;</p>\n<!--kg-card-end: html-->\n');
@@ -191,7 +200,9 @@ describe('HtmlNode', function () {
 
         it('handles single-quote attributes', editorTest(function () {
             const htmlNode = $createHtmlNode({html: '<div data-graph-name=\'The "all-in" cost of a grant\'>Test</div>'});
-            const {element, type} = htmlNode.exportDOM(exportOptions);
+            const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+            const type = result.type as string;
+            const element = result.element as HTMLTextAreaElement;
             type.should.equal('value');
 
             element.value.should.equal('\n<!--kg-card-begin: html-->\n<div data-graph-name=\'The "all-in" cost of a grant\'>Test</div>\n<!--kg-card-end: html-->\n');
@@ -199,16 +210,20 @@ describe('HtmlNode', function () {
 
         describe('visibility rendering', function () {
             describe('with old visibility settings', function () {
-                function testWebRender(visibility) {
+                function testWebRender(visibility: Record<string, unknown>) {
                     const htmlNode = $createHtmlNode({html: '<div>Test</div>', visibility});
-                    const {element, type} = htmlNode.exportDOM(exportOptions);
+                    const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+                    const type = result.type as string;
+                    const element = result.element as HTMLTextAreaElement;
                     type.should.equal('value');
                     element.value.should.equal('\n<!--kg-card-begin: html-->\n<div>Test</div>\n<!--kg-card-end: html-->\n');
                 }
 
-                function testEmailRender(visibility) {
+                function testEmailRender(visibility: Record<string, unknown>) {
                     const htmlNode = $createHtmlNode({html: '<div>Test</div>', visibility});
-                    const {element, type} = htmlNode.exportDOM({...exportOptions, target: 'email'});
+                    const result = htmlNode.exportDOM({...exportOptions, target: 'email'} as unknown as LexicalEditor) as Record<string, unknown>;
+                    const type = result.type as string;
+                    const element = result.element as HTMLElement;
                     const expectedContents = '<!--kg-card-begin: html-->\n<div>Test</div>\n<!--kg-card-end: html-->';
 
                     if (visibility.segment) {
@@ -216,13 +231,15 @@ describe('HtmlNode', function () {
                         element.outerHTML.should.equal(`<div data-gh-segment="${visibility.segment}">\n${expectedContents}\n</div>`);
                     } else {
                         type.should.equal('value');
-                        element.value.should.equal(`\n${expectedContents}\n`);
+                        (element as unknown as HTMLTextAreaElement).value.should.equal(`\n${expectedContents}\n`);
                     }
                 }
 
-                function testBlankRender(visibility, target) {
+                function testBlankRender(visibility: Record<string, unknown>, target: string) {
                     const htmlNode = $createHtmlNode({html: '<div>Test</div>', visibility});
-                    const {element, type} = htmlNode.exportDOM({...exportOptions, target});
+                    const result = htmlNode.exportDOM({...exportOptions, target} as unknown as LexicalEditor) as Record<string, unknown>;
+                    const type = result.type as string;
+                    const element = result.element as HTMLElement;
                     type.should.equal('inner');
                     element.innerHTML.should.equal('');
                 }
@@ -247,31 +264,37 @@ describe('HtmlNode', function () {
             });
 
             describe('with new visibility settings', function () {
-                function testWebRender(visibility, expectedGateParams) {
+                function testWebRender(visibility: Record<string, unknown>, expectedGateParams?: string | null) {
                     const htmlNode = $createHtmlNode({html: '<div>Test</div>', visibility});
-                    const {element, type} = htmlNode.exportDOM(exportOptions);
+                    const result = htmlNode.exportDOM(exportOptions as unknown as LexicalEditor) as Record<string, unknown>;
+                    const type = result.type as string;
+                    const element = result.element as HTMLTextAreaElement;
                     type.should.equal('value');
                     const baseExpectedContents = '\n<!--kg-card-begin: html-->\n<div>Test</div>\n<!--kg-card-end: html-->\n';
                     element.value.should.equal(expectedGateParams ? `\n<!--kg-gated-block:begin ${expectedGateParams} -->${baseExpectedContents}<!--kg-gated-block:end-->\n` : baseExpectedContents);
                 }
 
-                function testEmailRender(visibility, expectedSegment) {
+                function testEmailRender(visibility: Record<string, unknown>, expectedSegment: string) {
                     const htmlNode = $createHtmlNode({html: '<div>Test</div>', visibility});
-                    const {element, type} = htmlNode.exportDOM({...exportOptions, target: 'email'});
+                    const result = htmlNode.exportDOM({...exportOptions, target: 'email'} as unknown as LexicalEditor) as Record<string, unknown>;
+                    const type = result.type as string;
+                    const element = result.element as HTMLElement;
                     const expectedContents = '<!--kg-card-begin: html-->\n<div>Test</div>\n<!--kg-card-end: html-->';
 
                     if (!expectedSegment) {
                         type.should.equal('value');
-                        element.value.should.equal(`\n${expectedContents}\n`);
+                        (element as unknown as HTMLTextAreaElement).value.should.equal(`\n${expectedContents}\n`);
                     } else {
                         type.should.equal('html');
                         element.outerHTML.should.equal(`<div data-gh-segment="${expectedSegment}" class="kg-visibility-wrapper">\n${expectedContents}\n</div>`);
                     }
                 }
 
-                function testBlankRender(visibility, target) {
+                function testBlankRender(visibility: Record<string, unknown>, target: string) {
                     const htmlNode = $createHtmlNode({html: '<div>Test</div>', visibility});
-                    const {element, type} = htmlNode.exportDOM({...exportOptions, target});
+                    const result = htmlNode.exportDOM({...exportOptions, target} as unknown as LexicalEditor) as Record<string, unknown>;
+                    const type = result.type as string;
+                    const element = result.element as HTMLElement;
                     type.should.equal('inner');
                     element.innerHTML.should.equal('');
                 }
@@ -386,7 +409,7 @@ describe('HtmlNode', function () {
     });
 
     describe('importJSON', function () {
-        it('imports all data', function (done) {
+        it('imports all data', function (done: (err?: unknown) => void) {
             const serializedState = JSON.stringify({
                 root: {
                     children: [{
@@ -406,7 +429,7 @@ describe('HtmlNode', function () {
 
             editor.getEditorState().read(() => {
                 try {
-                    const [htmlNode] = $getRoot().getChildren();
+                    const [htmlNode] = $getRoot().getChildren() as HtmlNode[];
 
                     htmlNode.html.should.equal('<p>Paragraph with:</p><ul><li>list</li><li>items</li></ul>');
 
@@ -417,7 +440,7 @@ describe('HtmlNode', function () {
             });
         });
 
-        it('updates old visibility format to new format', function (done) {
+        it('updates old visibility format to new format', function (done: (err?: unknown) => void) {
             const serializedState = JSON.stringify({
                 root: {
                     children: [{
@@ -441,9 +464,9 @@ describe('HtmlNode', function () {
 
             editor.getEditorState().read(() => {
                 try {
-                    const [htmlNode] = $getRoot().getChildren();
+                    const [htmlNode] = $getRoot().getChildren() as HtmlNode[];
 
-                    htmlNode.visibility.should.deepEqual({
+                    (htmlNode.visibility as Record<string, unknown>).should.deepEqual({
                         showOnWeb: true,
                         showOnEmail: true,
                         web: {
@@ -465,7 +488,7 @@ describe('HtmlNode', function () {
 
     describe('getTextContent', function () {
         it('returns contents', editorTest(function () {
-            const node = $createHtmlNode();
+            const node = $createHtmlNode({});
             node.getTextContent().should.equal('');
 
             node.html = '<script>const test = true;</script>';
@@ -475,8 +498,8 @@ describe('HtmlNode', function () {
     });
 
     describe('getIsVisibilityActive', function () {
-        function testIsVisibilityActive(expected, visibility) {
-            const node = $createHtmlNode();
+        function testIsVisibilityActive(expected: boolean, visibility: Record<string, unknown>) {
+            const node = $createHtmlNode({});
             node.visibility = visibility;
             node.getIsVisibilityActive().should.equal(expected);
         }

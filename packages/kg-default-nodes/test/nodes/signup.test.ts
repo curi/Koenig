@@ -1,17 +1,19 @@
-const {createHeadlessEditor} = require('@lexical/headless');
-const {createDocument, dom, html} = require('../test-utils');
-const {$getRoot} = require('lexical');
-const {SignupNode, $createSignupNode, $isSignupNode, $createPaywallNode} = require('../../');
-const {$generateNodesFromDOM} = require('@lexical/html');
+import 'should';
+import {createHeadlessEditor} from '@lexical/headless';
+import {createDocument, dom, html} from '../test-utils/index.js';
+import {$getRoot} from 'lexical';
+import type {LexicalEditor} from 'lexical';
+import {SignupNode, $createSignupNode, $isSignupNode, $createPaywallNode} from '../../src/index.js';
+import {$generateNodesFromDOM} from '@lexical/html';
 
 const editorNodes = [SignupNode];
 
 describe('SignupNode', function () {
-    let editor;
-    let dataset;
-    let exportOptions;
+    let editor: LexicalEditor;
+    let dataset: Record<string, unknown>;
+    let exportOptions: Record<string, unknown>;
 
-    const editorTest = testFn => function (done) {
+    const editorTest = (testFn: () => void) => function (done: (err?: unknown) => void) {
         editor.update(() => {
             try {
                 testFn();
@@ -57,7 +59,7 @@ describe('SignupNode', function () {
         it('clones the node', editorTest(function () {
             dataset.backgroundColor = '#000000';
             const signupNode = $createSignupNode(dataset);
-            const clonedSignupNode = SignupNode.clone(signupNode);
+            const clonedSignupNode = SignupNode.clone(signupNode) as SignupNode;
             const cloneDataset = clonedSignupNode.getDataset();
             cloneDataset.should.deepEqual(dataset);
         }));
@@ -120,8 +122,8 @@ describe('SignupNode', function () {
 
             it('only accepts an array of strings for setLabels', editorTest(function () {
                 const node = $createSignupNode(dataset);
-                (() => node.setLabels('label')).should.throwError();
-                (() => node.setLabels(['label 1', 2])).should.throwError();
+                (() => node.setLabels('label' as unknown as string[])).should.throwError();
+                (() => node.setLabels(['label 1', 2 as unknown as string])).should.throwError();
             }));
 
             it('can add one label to the existing array', editorTest(function () {
@@ -166,7 +168,7 @@ describe('SignupNode', function () {
 
         it('creates signup element', editorTest(function () {
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular" data-lexical-signup-form=""  style="display: none;">
                     <picture><img class="kg-signup-card-image" src="https://example.com/image.jpg" alt=""/></picture>
@@ -199,7 +201,7 @@ describe('SignupNode', function () {
             dataset.subheader = '';
             dataset.disclaimer = '';
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular" data-lexical-signup-form="" style="display:none">
                     <picture><img class="kg-signup-card-image" src="https://example.com/image.jpg" alt=""/></picture>
@@ -230,7 +232,7 @@ describe('SignupNode', function () {
             dataset.backgroundImageSrc = '';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular kg-style-accent" data-lexical-signup-form="" style="display:none">
                     <div class="kg-signup-card-content">
@@ -261,7 +263,7 @@ describe('SignupNode', function () {
             dataset.layout = 'split';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-layout-split kg-width-full" data-lexical-signup-form="" style="background-color: transparent; display:none">
                     <div class="kg-signup-card-content">
@@ -294,7 +296,7 @@ describe('SignupNode', function () {
             dataset.swapped = true;
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-layout-split kg-width-full kg-swapped" data-lexical-signup-form="" style="background-color: transparent; display:none">
                     <div class="kg-signup-card-content">
@@ -327,7 +329,7 @@ describe('SignupNode', function () {
             dataset.backgroundSize = 'contain';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-layout-split kg-width-full kg-content-wide" data-lexical-signup-form="" style="background-color: transparent; display:none">
                     <div class="kg-signup-card-content">
@@ -359,7 +361,7 @@ describe('SignupNode', function () {
             dataset.backgroundColor = '#ffffff';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular" data-lexical-signup-form="" style="display:none">
                 <picture><img class="kg-signup-card-image" src="https://example.com/image.jpg" alt=""></picture>
@@ -392,7 +394,7 @@ describe('SignupNode', function () {
             dataset.backgroundImageSrc = '';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular" data-lexical-signup-form="" style="background-color: transparent; display:none">
                 <div class="kg-signup-card-content">
@@ -424,7 +426,7 @@ describe('SignupNode', function () {
             dataset.backgroundImageSrc = '';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular kg-style-accent" data-lexical-signup-form="" style="display:none">
                     <div class="kg-signup-card-content">
@@ -456,7 +458,7 @@ describe('SignupNode', function () {
             dataset.layout = 'split';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-layout-split kg-width-full kg-style-accent" data-lexical-signup-form="" style="display:none">
                     <div class="kg-signup-card-content">
@@ -489,7 +491,7 @@ describe('SignupNode', function () {
             dataset.backgroundImageSrc = 'https://example.com/image.jpg';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.prettifyTo(html`
                 <div class="kg-card kg-signup-card kg-width-regular" data-lexical-signup-form="" style="display:none">
                     <picture>
@@ -526,7 +528,7 @@ describe('SignupNode', function () {
         it('returns empty element if target is email', editorTest(function () {
             exportOptions.target = 'email';
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             element.outerHTML.should.equal('<div></div>');
         }));
     });
@@ -535,7 +537,7 @@ describe('SignupNode', function () {
             dataset.backgroundColor = '#ffffff';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
 
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
@@ -546,7 +548,7 @@ describe('SignupNode', function () {
             dataset.layout = 'split';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
 
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
@@ -557,7 +559,7 @@ describe('SignupNode', function () {
             dataset.layout = 'split';
             dataset.swapped = true;
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
             nodes.length.should.equal(1);
@@ -567,7 +569,7 @@ describe('SignupNode', function () {
             dataset.layout = 'split';
             dataset.backgroundSize = 'contain';
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
             nodes.length.should.equal(1);
@@ -577,7 +579,7 @@ describe('SignupNode', function () {
             dataset.layout = 'split';
             dataset.backgroundSize = 'cover';
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
             nodes.length.should.equal(1);
@@ -590,7 +592,7 @@ describe('SignupNode', function () {
             dataset.backgroundColor = '#ffffff';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
 
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
@@ -603,7 +605,7 @@ describe('SignupNode', function () {
             dataset.backgroundImageSrc = '';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
 
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
@@ -616,7 +618,7 @@ describe('SignupNode', function () {
             dataset.buttonTextColor = '#ffffff';
 
             const signupNode = $createSignupNode(dataset);
-            const {element} = signupNode.exportDOM(exportOptions);
+            const {element} = signupNode.exportDOM(exportOptions as unknown as LexicalEditor) as {element: HTMLElement};
 
             const document = createDocument(element.outerHTML);
             const nodes = $generateNodesFromDOM(editor, document);
@@ -685,7 +687,7 @@ describe('SignupNode', function () {
 
     describe('getTextContent', function () {
         it('returns contents', editorTest(function () {
-            const node = $createPaywallNode();
+            const node = $createPaywallNode({});
 
             // signup nodes don't have text content
             node.getTextContent().should.equal('');

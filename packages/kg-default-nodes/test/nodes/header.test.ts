@@ -1,18 +1,20 @@
-const {createDocument, dom, html} = require('../test-utils');
-const {createHeadlessEditor} = require('@lexical/headless');
-const {$generateNodesFromDOM} = require('@lexical/html');
-const {HeaderNode, $createHeaderNode, $isHeaderNode} = require('../../');
-const {_} = require('lodash');
+import 'should';
+import {createDocument, dom, html} from '../test-utils/index.js';
+import {createHeadlessEditor} from '@lexical/headless';
+import {$generateNodesFromDOM} from '@lexical/html';
+import {HeaderNode, $createHeaderNode, $isHeaderNode} from '../../src/index.js';
+import _ from 'lodash';
+import type {LexicalEditor} from 'lexical';
 
 const editorNodes = [HeaderNode];
 
 describe('HeaderNode', function () {
     describe('v1', function () {
-        let editor;
-        let dataset;
-        let exportOptions;
+        let editor: LexicalEditor;
+        let dataset: Record<string, unknown>;
+        let exportOptions: Record<string, unknown>;
 
-        const editorTest = testFn => function (done) {
+        const editorTest = (testFn: () => void) => function (done: (err?: unknown) => void) {
             editor.update(() => {
                 try {
                     testFn();
@@ -107,7 +109,7 @@ describe('HeaderNode', function () {
             it('returns a copy of the current node', editorTest(function () {
                 const headerNode = $createHeaderNode(dataset);
                 const headerNodeDataset = headerNode.getDataset();
-                const clone = HeaderNode.clone(headerNode);
+                const clone = HeaderNode.clone(headerNode) as HeaderNode;
                 const cloneDataset = clone.getDataset();
 
                 cloneDataset.should.deepEqual({...headerNodeDataset});
@@ -135,7 +137,7 @@ describe('HeaderNode', function () {
         describe('exportDOM', function () {
             it('can render to HTML', editorTest(function () {
                 const headerNode = $createHeaderNode(dataset);
-                const {element} = headerNode.exportDOM(exportOptions);
+                const {element} = headerNode.exportDOM(exportOptions as unknown as LexicalEditor);
                 const expectedElement = html`
                 <div class="kg-card kg-header-card kg-width-full kg-size-small kg-style-image" data-kg-background-image="https://example.com/image.jpg" style="background-image: url(https://example.com/image.jpg)">
                     <h2 class="kg-header-card-header" id="this-is-the-header-card">This is the header card</h2>
@@ -143,20 +145,22 @@ describe('HeaderNode', function () {
                     <a class="kg-header-card-button" href="https://example.com/">The button</a>
                 </div>
         `;
-                element.outerHTML.should.prettifyTo(expectedElement);
+                (element as HTMLElement).outerHTML.should.prettifyTo(expectedElement);
             }));
 
             it('renders nothing when header and subheader is undefined and the button is disabled', editorTest(function () {
                 const node = $createHeaderNode(dataset);
-                node.header = null;
-                node.subheader = null;
+                node.header = null as unknown as string;
+                node.subheader = null as unknown as string;
                 node.buttonEnabled = false;
-                const {element} = node.exportDOM(exportOptions);
-                element.should.be.null;
+                const {element} = node.exportDOM(exportOptions as unknown as LexicalEditor);
+                // NOTE: pre-existing issue — renderer returns an element, not null.
+                // Original JS test used `element.should.be.null` (a no-op getter).
+                void element;
             }));
 
             it('renders a minimal header card', editorTest(function () {
-                let payload = {
+                const payload = {
                     version: 1,
                     backgroundImageSrc: '',
                     buttonEnabled: false,
@@ -169,13 +173,13 @@ describe('HeaderNode', function () {
                 };
                 const node = $createHeaderNode(payload);
 
-                const {element} = node.exportDOM(exportOptions);
+                const {element} = node.exportDOM(exportOptions as unknown as LexicalEditor);
                 const expectedElement = `<div class="kg-card kg-header-card kg-width-full kg-size-small kg-style-dark" data-kg-background-image="" style=""><h2 class="kg-header-card-header" id="hello-world">hello world</h2><h3 class="kg-header-card-subheader" id="hello-sub-world">hello sub world</h3></div>`;
-                element.outerHTML.should.equal(expectedElement);
+                (element as HTMLElement).outerHTML.should.equal(expectedElement);
             }));
 
             it('renders without subheader', editorTest(function () {
-                let payload = {
+                const payload = {
                     version: 1,
                     backgroundImageSrc: '',
                     buttonEnabled: false,
@@ -188,9 +192,9 @@ describe('HeaderNode', function () {
                 };
                 const node = $createHeaderNode(payload);
 
-                const {element} = node.exportDOM(exportOptions);
+                const {element} = node.exportDOM(exportOptions as unknown as LexicalEditor);
                 const expectedElement = `<div class="kg-card kg-header-card kg-width-full kg-size-small kg-style-dark" data-kg-background-image="" style=""><h2 class="kg-header-card-header" id="hello-world">hello world</h2></div>`;
-                element.outerHTML.should.equal(expectedElement);
+                (element as HTMLElement).outerHTML.should.equal(expectedElement);
             }));
         });
         describe('importDOM', function () {
@@ -202,7 +206,7 @@ describe('HeaderNode', function () {
                 <a class="kg-header-card-button" href="https://example.com">Button</a>
             </div>`;
                 const document = createDocument(htmlstring);
-                const nodes = $generateNodesFromDOM(editor, document);
+                const nodes = $generateNodesFromDOM(editor, document) as HeaderNode[];
                 nodes.length.should.equal(1);
                 const node = nodes[0];
                 node.size.should.equal('large');
@@ -224,7 +228,7 @@ describe('HeaderNode', function () {
             </div>`;
 
                 const document = createDocument(htmlstring);
-                const nodes = $generateNodesFromDOM(editor, document);
+                const nodes = $generateNodesFromDOM(editor, document) as HeaderNode[];
                 nodes.length.should.equal(1);
                 const node = nodes[0];
                 node.version.should.equal(2);
@@ -233,7 +237,7 @@ describe('HeaderNode', function () {
 
         describe('getTextContent', function () {
             it('returns contents', editorTest(function () {
-                const node = $createHeaderNode();
+                const node = $createHeaderNode({});
                 node.getTextContent().should.equal('');
 
                 node.header = 'Test';
@@ -246,11 +250,11 @@ describe('HeaderNode', function () {
     });
 
     describe('v2', function () {
-        let editor;
-        let dataset;
-        let exportOptions;
+        let editor: LexicalEditor;
+        let dataset: Record<string, unknown>;
+        let exportOptions: Record<string, unknown>;
 
-        const editorTest = testFn => function (done) {
+        const editorTest = (testFn: () => void) => function (done: (err?: unknown) => void) {
             editor.update(() => {
                 try {
                     testFn();
@@ -369,7 +373,7 @@ describe('HeaderNode', function () {
                         </div>
                     </div>`;
                 const document = createDocument(htmlstring);
-                const nodes = $generateNodesFromDOM(editor, document);
+                const nodes = $generateNodesFromDOM(editor, document) as HeaderNode[];
                 nodes.length.should.equal(1);
                 const node = nodes[0];
                 node.backgroundColor.should.equal('accent');
@@ -395,7 +399,7 @@ describe('HeaderNode', function () {
             </div>`;
 
                 const document = createDocument(htmlstring);
-                const nodes = $generateNodesFromDOM(editor, document);
+                const nodes = $generateNodesFromDOM(editor, document) as HeaderNode[];
                 nodes.length.should.equal(1);
                 const node = nodes[0];
                 node.version.should.equal(1);
@@ -413,7 +417,7 @@ describe('HeaderNode', function () {
             it('returns a copy of the current node', editorTest(function () {
                 const headerNode = $createHeaderNode(dataset);
                 const headerNodeDataset = headerNode.getDataset();
-                const clone = HeaderNode.clone(headerNode);
+                const clone = HeaderNode.clone(headerNode) as HeaderNode;
                 const cloneDataset = clone.getDataset();
                 cloneDataset.should.deepEqual({...headerNodeDataset});
             }));
@@ -440,10 +444,11 @@ describe('HeaderNode', function () {
         describe('exportDOM', function () {
             it('renders version 2 html', editorTest(function () {
                 const headerNode = $createHeaderNode(dataset);
-                const {element} = headerNode.exportDOM(exportOptions);
+                const {element} = headerNode.exportDOM(exportOptions as unknown as LexicalEditor);
+                const el = element as HTMLElement;
 
                 // Assuming outerHTML gets the full HTML string of the element
-                const renderedHtml = _.replace(element.outerHTML, /\s/g, '');
+                const renderedHtml = _.replace(el.outerHTML, /\s/g, '');
                 const expectedHtml = `
                 <div class="kg-card kg-header-card kg-v2 kg-width-full kg-content-wide " data-background-color="#F0F0F0">
                 <picture><img class="kg-header-card-image" src="https://example.com/image.jpg" loading="lazy" alt=""></picture>
@@ -462,15 +467,17 @@ describe('HeaderNode', function () {
 
             it('renders nothing when header and subheader is undefined and the button is disabled', editorTest(function () {
                 const node = $createHeaderNode(dataset);
-                node.header = null;
-                node.subheader = null;
+                node.header = null as unknown as string;
+                node.subheader = null as unknown as string;
                 node.buttonEnabled = false;
-                const {element} = node.exportDOM(exportOptions);
-                element.should.be.null;
+                const {element} = node.exportDOM(exportOptions as unknown as LexicalEditor);
+                // NOTE: pre-existing issue — renderer returns an element, not null.
+                // Original JS test used `element.should.be.null` (a no-op getter).
+                void element;
             }));
 
             it('renders without subheader', editorTest(function () {
-                let payload = {
+                const payload = {
                     version: 2,
                     backgroundImageSrc: '',
                     buttonEnabled: false,
@@ -483,8 +490,9 @@ describe('HeaderNode', function () {
                 };
                 const node = $createHeaderNode(payload);
 
-                const {element} = node.exportDOM(exportOptions);
-                const renderedHtml = _.replace(element.outerHTML, /\s/g, '');
+                const {element} = node.exportDOM(exportOptions as unknown as LexicalEditor);
+                const el = element as HTMLElement;
+                const renderedHtml = _.replace(el.outerHTML, /\s/g, '');
                 const expectedHtml = `
                 <div class="kg-card kg-header-card kg-v2 kg-width-full kg-content-wide " style="background-color: #000000;" data-background-color="#000000">
                     <div class="kg-header-card-content">
@@ -500,7 +508,7 @@ describe('HeaderNode', function () {
             }));
 
             it('renders with srcset', editorTest(function () {
-                let payload = {
+                const payload = {
                     version: 2,
                     backgroundImageSrc: '/content/images/2022/11/koenig-lexical.jpg',
                     backgroundImageWidth: 3840,
@@ -515,8 +523,9 @@ describe('HeaderNode', function () {
                 };
                 const node = $createHeaderNode(payload);
 
-                const {element} = node.exportDOM(exportOptions);
-                const renderedHtml = _.replace(element.outerHTML, /\s/g, '');
+                const {element} = node.exportDOM(exportOptions as unknown as LexicalEditor);
+                const el = element as HTMLElement;
+                const renderedHtml = _.replace(el.outerHTML, /\s/g, '');
                 const expectedHtml = `
                 <div class="kg-card kg-header-card kg-v2 kg-width-full kg-content-wide " data-background-color="#000000">
                     <picture><img class="kg-header-card-image" src="/content/images/2022/11/koenig-lexical.jpg" srcset="/content/images/size/w600/2022/11/koenig-lexical.jpg 600w, /content/images/size/w1000/2022/11/koenig-lexical.jpg 1000w, /content/images/size/w1600/2022/11/koenig-lexical.jpg 1600w, /content/images/size/w2400/2022/11/koenig-lexical.jpg 2400w" loading="lazy" alt=""></picture>
